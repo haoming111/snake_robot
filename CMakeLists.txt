@@ -59,7 +59,10 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 
     ${CMAKE_CURRENT_SOURCE_DIR}/hardware/imu.c
     ${CMAKE_CURRENT_SOURCE_DIR}/hardware/lora.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/bsp/ros_comm.c
     ${CMAKE_CURRENT_SOURCE_DIR}/app/interrupt.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/app/ros_odom.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/app/move.c
 )
 
 # Add include paths

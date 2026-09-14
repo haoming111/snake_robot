@@ -7,7 +7,7 @@
 #include "user_uart.h"
 // #include "ros_comm.h"
 #include "imu.h"
-
+#include "move.h"
 extern uint8_t rc1;//舵机通信
 JY62_GetData IMU;
 
@@ -16,15 +16,7 @@ uint8_t jy_rx_data;
 // extern uint32_t measure_Buf[];   
 // extern uint8_t  measure_Cnt;   
 // extern float Targer_X;
-
-// extern UART_HandleTypeDef huart3;
-// extern UART_HandleTypeDef huart2;
 extern UART_HandleTypeDef huart8;
-
-// extern TIM_HandleTypeDef htim1;
-// extern TIM_HandleTypeDef htim2;
-// extern TIM_HandleTypeDef htim3;
-// extern TIM_HandleTypeDef htim5;
 
 //LORA接收相关变量
 extern uint8_t uart4_rx_byte;        // 单字节接收
@@ -41,17 +33,22 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)// 5ms
     //陀螺仪数据更新
 
     //电机数据发送
+    motor[Motor1].ctrl.vel_set =speed_1;
+    motor[Motor2].ctrl.vel_set =speed_2;
+    motor[Motor3].ctrl.vel_set =speed_3;
+    motor[Motor4].ctrl.vel_set =speed_4;
+
     static uint8_t motor_index = 0;
     dm_motor_ctrl_send(&hcan1, &motor[motor_index]);
     motor_index++;
     if(motor_index >= 4) 
     {
-        motor_index = 0;
+      motor_index = 0;
     }
     //电机数据发送
 
     // 发送给ROS端
-    // ROS_Odom_Update5ms();
+    // ROS_Odom_Update();
     // ROS_Command_TimeoutCheck5ms();
     // static uint8_t ros_tx_divider = 0;
     // ros_tx_divider++;

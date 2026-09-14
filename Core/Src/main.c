@@ -31,13 +31,18 @@
 #include "bsp_can.h"
 #include "dm_motor_drv.h"
 #include "dm_motor_ctrl.h"
+
 #include "user_uart.h"
 #include "ring_buffer.h"
 #include "fashion_star_uart_servo.h"
 
+#include "ros_comm.h"
+
 #include "OLED.h"
 #include "lora.h"
 #include "imu.h"
+
+#include "move.h"
 
 uint8_t uart4_rx_byte;        // 单字节接收
 char uart4_rx_buf[20];        // 接收缓存 Lora 9600
@@ -120,9 +125,9 @@ int main(void)
   OLED_Init();
   Music_Play(1);
 
-  // bsp_can_init();
-  // dm_motor_init();
-  // DM_enbal();
+  bsp_can_init();
+  dm_motor_init();
+  DM_enbal();
 
   User_Uart_Init(&huart6);//初始化串口6,用于总线舵机通信
   HAL_UART_Receive_DMA(&huart8, &uart4_rx_byte, 1);//lora接收DMA
@@ -137,8 +142,23 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    // ROS_Send_Odom_Imu();
     // IMU_OLED_ShowAngles();
 
+    int x;
+    if(Lora_Data.adc[0]>30)
+    {
+      x=5;
+    }
+    else if(Lora_Data.adc[0]<-30)
+    {
+      x=-5;
+    }
+    else
+    {
+      x=0;
+    }
+    car_move(x, 0, 0);
     // /* 左大按键 */
 		// OLED_ShowNum(1,1,Lora_Data.key[0],1);
 		// OLED_ShowNum(1,5,Lora_Data.key[1],1);    
@@ -164,8 +184,8 @@ int main(void)
 		// OLED_ShowNum(4,5,Lora_Data.key[13],1);
 				
 		// /* 四路摇杆数据显示 */       
-		// OLED_ShowNum(4,9,(int16_t)Lora_Data.adc[0],3);	
-		// OLED_ShowNum(4,14,(int16_t)Lora_Data.adc[2],3);
+		OLED_ShowNum(4,9,(int16_t)Lora_Data.adc[0],3);	
+		OLED_ShowNum(4,14,(int16_t)Lora_Data.adc[2],3);
 
     /* USER CODE END WHILE */
 
