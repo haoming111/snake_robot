@@ -143,22 +143,10 @@ int main(void)
   while (1)
   {
     // ROS_Send_Odom_Imu();
-    // IMU_OLED_ShowAngles();
-
-    int x;
-    if(Lora_Data.adc[0]>30)
-    {
-      x=5;
-    }
-    else if(Lora_Data.adc[0]<-30)
-    {
-      x=-5;
-    }
-    else
-    {
-      x=0;
-    }
-    car_move(x, 0, 0);
+    IMU_OLED_ShowAngles();
+    move_control();
+    Remote_control();
+    action();
     // /* 左大按键 */
 		// OLED_ShowNum(1,1,Lora_Data.key[0],1);
 		// OLED_ShowNum(1,5,Lora_Data.key[1],1);    
@@ -184,8 +172,8 @@ int main(void)
 		// OLED_ShowNum(4,5,Lora_Data.key[13],1);
 				
 		// /* 四路摇杆数据显示 */       
-		OLED_ShowNum(4,9,(int16_t)Lora_Data.adc[0],3);	
-		OLED_ShowNum(4,14,(int16_t)Lora_Data.adc[2],3);
+		// OLED_ShowNum(4,9,(int16_t)Lora_Data.adc[0],3);	
+		// OLED_ShowNum(4,14,(int16_t)Lora_Data.adc[2],3);
 
     /* USER CODE END WHILE */
 
@@ -295,12 +283,12 @@ void FS_Init(void)
   FSUS_ServoAngleReset(&FSUS_usart3,8);
   HAL_Delay(1000);
 
-  FSUS_SetServoAngleByVelocity(&FSUS_usart3,1,0,80,200,250,10000); 
-  FSUS_SetServoAngleByVelocity(&FSUS_usart3,2,0,80,200,250,10000);
-  FSUS_SetServoAngleByVelocity(&FSUS_usart3,3,0,80,200,250,10000);
+  FSUS_SetServoAngleByVelocity(&FSUS_usart3,1,90,80,200,250,10000); 
+  FSUS_SetServoAngleByVelocity(&FSUS_usart3,2,-40,80,200,250,10000);
+  FSUS_SetServoAngleByVelocity(&FSUS_usart3,3,90,80,200,250,10000);
   FSUS_SetServoAngleByVelocity(&FSUS_usart3,4,0,80,200,250,10000);
   FSUS_SetServoAngleByVelocity(&FSUS_usart3,5,0,80,200,250,10000);
-  FSUS_SetServoAngleByVelocity(&FSUS_usart3,6,0,80,200,250,10000);
+  FSUS_SetServoAngleByVelocity(&FSUS_usart3,6,40,80,200,250,10000);
   FSUS_SetServoAngleByVelocity(&FSUS_usart3,7,0,80,200,250,10000);
   FSUS_SetServoAngleByVelocity(&FSUS_usart3,8,0,80,200,250,10000);
   OLED_ShowString(3,2,"K");

@@ -2,6 +2,7 @@
 #include "can.h"
 #include "dm_motor_ctrl.h"
 #include "OLED.h"
+#include <stdint.h>
 #include <stdlib.h>
 #include "lora.h"
 #include "user_uart.h"
@@ -9,9 +10,6 @@
 #include "imu.h"
 #include "move.h"
 extern uint8_t rc1;//舵机通信
-JY62_GetData IMU;
-
-uint8_t jy_rx_data;	
 
 // extern uint32_t measure_Buf[];   
 // extern uint8_t  measure_Cnt;   
@@ -23,6 +21,8 @@ extern uint8_t uart4_rx_byte;        // 单字节接收
 extern char uart4_rx_buf[20];        // 接收缓存
 extern uint8_t uart4_rx_cnt;     // 接收计数
 
+bool time_flag=0;
+uint32_t set_time=0;
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)// 5ms
 {
   /* USER CODE BEGIN Callback 0 */
@@ -46,6 +46,24 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)// 5ms
       motor_index = 0;
     }
     //电机数据发送
+
+    //非阻塞定时
+    static uint32_t mytime=0;
+    if(time_flag>0)
+    {
+      mytime++;
+      if(mytime>set_time) //500个5ms为2.5秒
+      {
+        time_flag=0;
+        mytime=0;
+      }
+    }
+    if(mytime>50000) //防止溢出
+    {
+      mytime=0;
+      time_flag=0;
+    }
+    //非阻塞定时
 
     // 发送给ROS端
     // ROS_Odom_Update();
@@ -100,4 +118,14 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
     {
         // ROS_Uart7_RxEventCallback(Size);
     }
+}
+
+
+void my_delay(uint32_t time)//500个5ms为2.5秒
+{
+  if(time_flag==0)
+  {
+    set_time=time;
+    time_flag=1;
+  }
 }

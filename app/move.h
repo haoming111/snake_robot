@@ -4,17 +4,17 @@
 #include "main.h"
 #include "lora.h"
 #include "dm_motor_ctrl.h"
+#include "fashion_star_uart_servo.h"
+#include "interrupt.h"
+#include "mpc.h"
 
-void stop();
-void snake_straight();
-void snake_back();
-void snake_turn_left();
-void snake_turn_right();
-void snake_move_left();
-void snake_move_right();
+#define CAR_H 1.0f  // 轴距，前后两轴车轮中心之间的距离，单位：m
+#define CAR_W 1.0f  // 轮距，左右两侧车轮中心之间的距离，单位：m/
+
 void car_move(float vx, float vy, float wz);
-// void snake_to_car();
-// void car_to_snake();
+void Remote_control(void);
+void move_control(void);
+void action(void);
 
 extern float speed_1,speed_2,speed_3,speed_4;
 
