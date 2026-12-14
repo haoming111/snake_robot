@@ -143,7 +143,7 @@ int main(void)
   while (1)
   {
     // ROS_Send_Odom_Imu();
-    IMU_OLED_ShowAngles();
+    // IMU_OLED_ShowAngles();
     move_control();
     Remote_control();
     action();
@@ -245,6 +245,8 @@ void DM_enbal(void)
 
 void FS_Init(void)
 {
+  rb_state=0;
+
   OLED_ShowString(3,1,"O");
   HAL_Delay(1000);
   FSUS_StopOnControlMode(&FSUS_usart3,1,0,0);//初始化，先停止舵机，再重置圈数
@@ -283,14 +285,25 @@ void FS_Init(void)
   FSUS_ServoAngleReset(&FSUS_usart3,8);
   HAL_Delay(1000);
 
-  FSUS_SetServoAngleByVelocity(&FSUS_usart3,1,90,80,200,250,10000); 
-  FSUS_SetServoAngleByVelocity(&FSUS_usart3,2,-40,80,200,250,10000);
-  FSUS_SetServoAngleByVelocity(&FSUS_usart3,3,90,80,200,250,10000);
-  FSUS_SetServoAngleByVelocity(&FSUS_usart3,4,0,80,200,250,10000);
-  FSUS_SetServoAngleByVelocity(&FSUS_usart3,5,0,80,200,250,10000);
-  FSUS_SetServoAngleByVelocity(&FSUS_usart3,6,40,80,200,250,10000);
-  FSUS_SetServoAngleByVelocity(&FSUS_usart3,7,0,80,200,250,10000);
-  FSUS_SetServoAngleByVelocity(&FSUS_usart3,8,0,80,200,250,10000);
+  
+  FSUS_SetServoAngleByVelocity(&FSUS_usart3,4,0,80,20,20,0);
+  FSUS_SetServoAngleByVelocity(&FSUS_usart3,5,0,80,20,20,0);
+  FSUS_SetServoAngleByVelocity(&FSUS_usart3,7,0,80,20,20,0);
+  FSUS_SetServoAngleByVelocity(&FSUS_usart3,8,0,80,20,20,0);
+  if(rb_state==0)
+  {
+    FSUS_SetServoAngleByVelocity(&FSUS_usart3,6,40,80,200,250,0);
+    FSUS_SetServoAngleByVelocity(&FSUS_usart3,2,-40,80,200,250,0);
+    FSUS_SetServoAngleByVelocity(&FSUS_usart3,3,90,80,200,250,0);
+    FSUS_SetServoAngleByVelocity(&FSUS_usart3,1,85,80,200,250,0); 
+  }
+  else
+  {
+    FSUS_SetServoAngleByVelocity(&FSUS_usart3,6,0,80,200,250,0);
+    FSUS_SetServoAngleByVelocity(&FSUS_usart3,2,0,80,200,250,0);
+    FSUS_SetServoAngleByVelocity(&FSUS_usart3,3,0,80,200,250,0);
+    FSUS_SetServoAngleByVelocity(&FSUS_usart3,1,0,80,200,250,0);  
+  }
   OLED_ShowString(3,2,"K");
   OLED_Clear();
 }

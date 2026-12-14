@@ -2,6 +2,7 @@
 #include "can.h"
 #include "dm_motor_ctrl.h"
 #include "OLED.h"
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include "lora.h"
@@ -23,6 +24,8 @@ extern uint8_t uart4_rx_cnt;     // 接收计数
 
 bool time_flag=0;
 uint32_t set_time=0;
+
+extern bool PID_flag;
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)// 5ms
 {
   /* USER CODE BEGIN Callback 0 */
@@ -33,10 +36,18 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)// 5ms
     //陀螺仪数据更新
 
     //电机数据发送
-    motor[Motor1].ctrl.vel_set =speed_1;
-    motor[Motor2].ctrl.vel_set =speed_2;
-    motor[Motor3].ctrl.vel_set =speed_3;
-    motor[Motor4].ctrl.vel_set =speed_4;
+    if(PID_flag==false)
+    {
+      out_g=0;
+    }
+    else 
+    {
+      car_PID_position_control();
+    }
+    motor[Motor1].ctrl.vel_set =speed_1+out_g;
+    motor[Motor2].ctrl.vel_set =speed_2+0.5*out_g;
+    motor[Motor3].ctrl.vel_set =speed_3-0.5*out_g;
+    motor[Motor4].ctrl.vel_set =speed_4-out_g;
 
     static uint8_t motor_index = 0;
     dm_motor_ctrl_send(&hcan1, &motor[motor_index]);
